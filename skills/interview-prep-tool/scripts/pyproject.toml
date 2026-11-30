@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "interview-prep-tool"
+version = "0.1.0"
+description = "面试准备流程脚本：简历评审、面试评分、复盘包、错题本、进度追踪"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+ipt-resume-review = "interview_prep_tool.resume_review:main"
+ipt-interview-score = "interview_prep_tool.interview_score:main"
+ipt-debrief-pack = "interview_prep_tool.debrief_pack:main"
+ipt-mistake-book-update = "interview_prep_tool.mistake_book:main_update"
+ipt-mistake-book-show = "interview_prep_tool.mistake_book:main_show"
+ipt-progress-update = "interview_prep_tool.progress_tracker:main_update"
+ipt-progress-report = "interview_prep_tool.progress_tracker:main_report"
+
+[tool.setuptools]
+packages = ["interview_prep_tool"]
