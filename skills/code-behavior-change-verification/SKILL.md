@@ -341,8 +341,8 @@ PowerShell 里 git 的中文输出会乱码（GBK 解码 UTF-8），加一行即
 
 用户拿另一个 AI 出的**方案 / PRD / 推进计划**来问「你看看怎么样」时，判据与 diff 评审不同：
 diff 评审查「断言真假」，方案评审查**「它是否知道现状」**。
-实测一份 converter 架构方案：方向 8/10 正确，但**与现状贴合度 3/10、可执行性 2/10** ——
-它整节建议的「适配器分层、新增平台只加实现不改业务」，用户**两天前就已落地且有测试守着**；
+实测一份分层架构方案：方向 8/10 正确，但**与现状贴合度 3/10、可执行性 2/10** ——
+它整节建议的「分层扩展、新增平台只加实现不改业务」，用户**两天前就已落地且有测试守着**；
 且全程漏掉上级明确给出的硬约束「code 尽量不改」。
 
 **第 1 步（必做）：工件核对，再谈对错。**
@@ -372,7 +372,7 @@ diff 评审查「断言真假」，方案评审查**「它是否知道现状」*
 
 **第 4 步：找出真正独有价值的条目，别整份扔掉。**
 这类方案的通用框架部分多半是复述，但**外部视角**往往能命中 2–4 条真缺口
-（实测：凭据生命周期、回写失败语义、callback 需配对账、门禁阻断策略未定义）。
+（实测：凭据生命周期、回写失败语义、外部回调需配对账、门禁阻断策略未定义）。
 判据：该条目**在用户自己写的 PRD / 会议记录里找不到**，且不依赖尚未存在的前提。
 
 **输出形态**：一句话定性 + 多维评分表（架构正确性 / 与现状贴合度 / 范围可执行性 /
@@ -446,7 +446,7 @@ diff 评审查「断言真假」，方案评审查**「它是否知道现状」*
 **机制**：错误分类靠 `errors.Is(err, XxxErr)` 判定，而**生产者与判定者用的不是同一个包的值**：
 
 ```go
-// 生产者（新 converter）
+// 生产者（新转换层）
 var ErrNotFound = errors.New("converter: not found")
 // 判定者（业务出口）
 func ClassifyIssueError(err error) Kind {
@@ -456,7 +456,7 @@ func ClassifyIssueError(err error) Kind {
 ```
 
 **为什么测试抓不到**：测试的 fake 注入的是**旧生产者的错误值**（domain 哨兵），
-于是断言全部落在 domain 值上，新 converter 的哨兵根本不在测试视野内。
+于是断言全部落在 domain 值上，新转换层的哨兵根本不在测试视野内。
 
 **检测手法**（30 秒）：
 
@@ -477,7 +477,7 @@ ErrNotFound = fmt.Errorf("converter: not found: %w", domain.ErrIssueNotFound)
 
 **必须补的护栏**（否则会再次静默发生）：断言
 `domain.ClassifyIssueError(fmt.Errorf("%w: ...", converter.ErrX))` 命中正确档位 ——
-即**跨包契约测试**，而不是只测 converter 内部。
+即**跨包契约测试**，而不是只测转换层内部。
 
 ## 判定规则（写报告的定级口径）
 
@@ -601,7 +601,7 @@ def walk(o, prefix="", depth=0, maxd=3):
 ```go
 // zz_probe_real_body_test.go —— 跑完即删
 func TestProbeX(t *testing.T) {
-    body, _ := os.ReadFile(`<workdir>/_review-converter/A_good.json`)
+    body, _ := os.ReadFile(`<workdir>/_review-evidence/A_good.json`)
     var item issueItem
     if err := decodeLoose(body, &item); err != nil { t.Fatalf(...) }
     got := probeAPI().mapIssue(item)      // ← 走完整链路，不是只测 ClassifyResponse
@@ -617,7 +617,7 @@ func TestProbeX(t *testing.T) {
 平台响应常含凭据与 PII。实测某 body 里有管理员账号的 `encrypted_password`、`email`、内网 IP
 ⇒ 入仓等于泄漏凭据。做法：
 
-- 原始 body 留在工作区外的证据目录（`_review-converter/`），**不进 git**；
+- 原始 body 留在工作区外的证据目录（`_review-evidence/`），**不进 git**；
 - 回归测试用「**保留结构事实、剥离凭据与 PII**」的最小忠实 fixture，并在注释里写明出处；
 - 探测脚本里的 token **只从 `.env` 读进 shell 变量**，绝不硬编码进脚本
   （写完 grep 一遍工件目录确认没有 token 字符串落盘）。

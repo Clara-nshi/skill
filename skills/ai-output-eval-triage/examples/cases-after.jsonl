@@ -4,7 +4,7 @@
 {"id": "c004", "input": "task#104 medium", "output": "参数校验更严格，减少无效请求。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
 {"id": "c005", "input": "task#105 simple", "output": "支持批量导入。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
 {"id": "c006", "input": "task#106 medium", "output": "移除已废弃的旧接口。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
-{"id": "c007", "input": "task#107 complex", "output": "新增了 callback 回调，并支持重试 3 次。", "expected": "", "verdict": "fail", "category": "事实幻觉", "notes": "仍编造重试次数，commit body 只写了支持回调"}
+{"id": "c007", "input": "task#107 complex", "output": "新增了事件回调，并支持重试 3 次。", "expected": "", "verdict": "fail", "category": "事实幻觉", "notes": "仍编造重试次数，commit body 只写了支持回调"}
 {"id": "c008", "input": "task#108 medium", "output": "优化了查询性能，响应时间缩短 80%。", "expected": "", "verdict": "fail", "category": "事实幻觉", "notes": "回归：新规则引入了更强的量化倾向，80% 系编造"}
 {"id": "c009", "input": "task#109 complex", "output": "调整了权限校验顺序，修复越权风险。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
 {"id": "c010", "input": "task#110 complex", "output": "合并了三个相关改动，细节略。", "expected": "", "verdict": "pass", "category": "", "notes": "补齐输入后判定为完整"}

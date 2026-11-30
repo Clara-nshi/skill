@@ -48,7 +48,7 @@ python <本技能目录>/scripts/scan_cleanup.py --root "$WS"
 判定要点：
 
 - **扩展名不等于性质**：`commit-msg-*.txt` / `pr-desc-*.txt` 是喂给 `git commit -F` 的草稿，可从 git 历史与 PR 页面复得 ⇒ 可删；但 `architect-brief-*.txt` 是内容 ⇒ 留。
-- **目录里只有一份 html 的**（如 `_adapter-design/converter-story.html`）⇒ 按内容型保留，整个目录别动。
+- **目录里只有一份 html 的**（如 `_design-notes/design-story.html`）⇒ 按内容型保留，整个目录别动。
 - **正在用的 `_verify-*/` 要排除**（可能装着当日待粘贴的 PR 描述、脚本）⇒ 删除前对隔离清单逐项再想一次。
 
 ## 三、隔离：同盘带日期目录，原名平铺

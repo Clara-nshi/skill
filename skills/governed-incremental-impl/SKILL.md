@@ -59,7 +59,7 @@ agent_created: true
 
 | # | 文件:行 | 改什么 | 为什么 | 影响面（调用方/数据/契约） | 对应 | 风险 |
 |---|---|---|---|---|---|---|
-| 1 | `internal/converter/x.go:42` | 新增 `convertOrder` | 实现 IF-04 字段映射 | 仅内部调用 | REQ-003 / IF-04 | 低 |
+| 1 | `internal/convert/x.go:42` | 新增 `convertOrder` | 实现 IF-04 字段映射 | 仅内部调用 | REQ-003 / IF-04 | 低 |
 
 清单末尾固定三行：
 
