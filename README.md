@@ -82,7 +82,7 @@ Copy-Item -Recurse "$env:TEMP\skills-repo\skills\*" -Destination $dst
 |---|---|---|---|
 | [`frontend-design`](skills/frontend-design/SKILL.md) | 做出有明确审美主张、可直接运行的前端界面，避免「一眼 AI」的默认样式。当用户要求做网页、落地页、仪表盘、组件、海报或美化任何 Web UI 时使用。 | 2 | 15KB |
 | [`ppt-page`](skills/ppt-page/SKILL.md) | 把大纲、文章、截图或现成课件转成自包含 HTML 演示画廊（`<标题>.html` + 同目录 `images/`）——单列竖向长图式的幻灯卡片流，卡片下方带可折叠备注，支持整页间距/备注一键切换、全屏放映快捷键。 | 12 | 213KB |
-| [`mkdocs-material-courseware-builder`](skills/mkdocs-material-courseware-builder/SKILL.md) | 基于一套已有的 MkDocs Material 静态站点页面作模板，用 Markdown 源批量生成风格 100% 一致的新课件/文档页（含左侧导航、右侧 TOC、页脚上下页、搜索索引、内嵌 SVG 架构图）。 | 2 | 26KB |
+| [`mkdocs-material-courseware-builder`](skills/mkdocs-material-courseware-builder/SKILL.md) | 基于一套已有的 MkDocs Material 静态站点页面作模板，用 Markdown 源批量生成风格 100% 一致的新课件/文档页（含左侧导航、右侧 TOC、页脚上下页、搜索索引、内嵌 SVG 架构图）。 | 2 | 27KB |
 
 ### 文档 / 汇报
 
@@ -102,7 +102,7 @@ Copy-Item -Recurse "$env:TEMP\skills-repo\skills\*" -Destination $dst
 
 | 技能 | 解决什么问题 | 文件 | 体积 |
 |---|---|---|---|
-| [`interview-prep-tool`](skills/interview-prep-tool/SKILL.md) | 面试准备全流程工具，四种模式：仅简历审查、仅模拟面试、完整三段（审查+面试+复盘）、错题重考。覆盖简历六维评分、5 阶段模拟面试与追问、错题本沉淀、7/14/30 天改进计划、就绪度三档判定。 | 13 | 97KB |
+| [`interview-prep-tool`](skills/interview-prep-tool/SKILL.md) | 面试准备全流程工具，四种模式：仅简历审查、仅模拟面试、完整三段（审查+面试+复盘）、错题重考。覆盖简历六维评分、5 阶段模拟面试与追问、错题本沉淀、7/14/30 天改进计划、就绪度三档判定。 | 25 | 147KB |
 | [`cn-salary-tax-planner`](skills/cn-salary-tax-planner/SKILL.md) | 中国大陆工资的税后测算与储蓄规划（到手、个税、五险一金、储蓄与涨薪反推）。使用前必须先确认政策年份与城市；缺政策年份或城市时不拒绝估算，但只给公式与区间，绝不给具体金额。 | 1 | 8KB |
 | [`bazi-date-selection`](skills/bazi-date-selection/SKILL.md) | 按生辰八字做择日与应期推演，输出八字命盘、日主五行与用神、候选日宜忌与神煞对照、与本命四柱的刑冲合害、推荐时辰、需避开的冲煞日。 | 1 | 37KB |
 | [`brand-naming`](skills/brand-naming/SKILL.md) | 品牌/产品/社区命名的完整 SOP。适用于征名投稿、新产品命名、社群命名等场景，输出含重名核验、商标核验、五行配置（可选）、中英对照与可直接复制的投稿语。 | 1 | 6KB |
@@ -196,10 +196,10 @@ git add -A && git commit -m 'chore: sync skills' && git push
 
 **替换规则不入库**：它为了做替换必须写明真实项目名、域名、IP、人名，
 所以放在 `tools/rules_local.py` 并由 `.gitignore` 排除；
-仓库里只有格式模板 `tools/rules_example.py`。首次使用先复制一份：
+仓库里只有格式模板 `tools/rules_local.example.py`。首次使用先复制一份：
 
 ```bash
-cp tools/rules_example.py tools/rules_local.py   # 再按自己环境改里面的值
+cp tools/rules_local.example.py tools/rules_local.py   # 再按自己环境改里面的值
 ```
 
 新增技能：先在本机跑通，再加进 `CATEGORIES`（需要改名则同时加 `RENAME`），重跑脚本。

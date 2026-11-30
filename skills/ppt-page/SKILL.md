@@ -9,6 +9,7 @@ agent_created: true
 产物是一份 **HTML 入口文件**（`<标题>.html` + 同目录 `images/`，图片用相对路径引用）：幻灯卡片按单列竖向排布，宽度受限，卡片下方是可折叠备注。读者既能滚动通读，也能全屏当 PPT 讲。
 
 以 `assets/template.html` 为起点，交付前用 `scripts/validate-waterfall-deck.mjs` 校验。
+校验器只依赖 Node 18+（ESM + `node:fs`），不需要 `npm install`；只有导出 PPTX/PDF 才需要额外依赖。
 
 ## 何时使用
 

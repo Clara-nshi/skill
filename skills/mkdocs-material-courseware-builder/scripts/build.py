@@ -506,10 +506,14 @@ def main():
     tpl = tpl.replace('new URL("..",location)', 'new URL(".",location)')
     tpl = tpl.replace('href=".." title="%s"' % SITE_NAME_OLD, 'href="./index.html" title="%s"' % SITE_NAME)
 
-    # 静态资源
+    # 静态资源；assets 必需，css/img 缺失时跳过（有的 Material 站点没有这两个目录）
     for d in ("assets", "css", "img"):
         src = os.path.join(SRC_ROOT, d)
         dst = os.path.join(OUT_ROOT, d)
+        if not os.path.isdir(src):
+            if d == "assets":
+                raise SystemExit("模板站点缺少 assets/ 目录：%s" % src)
+            continue
         if os.path.exists(dst):
             shutil.rmtree(dst)
         shutil.copytree(src, dst)

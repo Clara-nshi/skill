@@ -12,7 +12,7 @@
 本仓库只存脱敏产物。改了本地 skill 就重跑一次本脚本再提交。
 
 替换规则（含真实标识符）放在 tools/rules_local.py，不入库；
-格式见 tools/rules_example.py。
+格式见 tools/rules_local.example.py。
 
 注意：--check 只扫描工作树，不扫描 Git 历史。历史内容用 git filter-repo + tools/rewrite-rules.example.txt 处理。
 """
@@ -316,10 +316,10 @@ def build_readme(skills: list[dict]) -> str:
         "",
         "**替换规则不入库**：它为了做替换必须写明真实项目名、域名、IP、人名，",
         "所以放在 `tools/rules_local.py` 并由 `.gitignore` 排除；",
-        "仓库里只有格式模板 `tools/rules_example.py`。首次使用先复制一份：",
+        "仓库里只有格式模板 `tools/rules_local.example.py`。首次使用先复制一份：",
         "",
         "```bash",
-        "cp tools/rules_example.py tools/rules_local.py   # 再按自己环境改里面的值",
+        "cp tools/rules_local.example.py tools/rules_local.py   # 再按自己环境改里面的值",
         "```",
         "",
         "新增技能：先在本机跑通，再加进 `CATEGORIES`（需要改名则同时加 `RENAME`），重跑脚本。",
@@ -457,7 +457,7 @@ def main() -> int:
     if "--check" in sys.argv:
         if _RULES_MISSING:
             print("未找到 tools/rules_local.py，仅执行内置规则（私网 IP / 内网域名 / 带账号的仓库地址）。")
-            print("要检查组织专有的姓名与产品名，请先 cp tools/rules_example.py tools/rules_local.py 并填写。")
+            print("要检查组织专有的姓名与产品名，请先 cp tools/rules_local.example.py tools/rules_local.py 并填写。")
         print(f"扫描 {REPO}")
         hits = leak_scan(REPO, patterns)
         print(f"残留命中 {hits} 处")
@@ -466,7 +466,7 @@ def main() -> int:
     if _RULES_MISSING:
         print(
             "缺少替换规则 tools/rules_local.py，不能生成（否则会把未脱敏内容写进仓库）。\n"
-            "做法：cp tools/rules_example.py tools/rules_local.py，按自己环境填写后再运行。"
+            "做法：cp tools/rules_local.example.py tools/rules_local.py，按自己环境填写后再运行。"
         )
         return 1
 

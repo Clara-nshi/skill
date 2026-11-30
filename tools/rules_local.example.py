@@ -3,7 +3,7 @@
 `sanitize.py` 从这个模块读取「哪些技能不入库」和「哪些字符串要替换」。
 真实的规则含你自己的项目名、内网域名、IP、人名，不适合入库，所以：
 
-    cp tools/rules_example.py tools/rules_local.py   # 然后按自己的环境改
+    cp tools/rules_local.example.py tools/rules_local.py   # 然后按自己的环境改
 
 `sanitize.py` 只会加载 `rules_local.py`；本文件仅作格式参考，不会被读取。
 下面所有值都是编造的示例，不要直接使用。
