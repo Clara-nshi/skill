@@ -27,19 +27,23 @@ YAML frontmatter 写 `name` 与 `description`（Agent 靠它判断何时加载�
 
 ```bash
 # 全部安装到用户级技能目录；AGENT_SKILLS_DIR 换成你所用客户端的技能目录
-AGENT_SKILLS_DIR="${AGENT_SKILLS_DIR:-$HOME/.skills-repo}"
-git clone https://gitee.com/your-name/skills-repo.git /tmp/skills-repo
+AGENT_SKILLS_DIR="${AGENT_SKILLS_DIR:-$HOME/.ai-skills}"
+REPO="<your-repo-url>"   # 替换成你自己的仓库地址
+git clone "$REPO" /tmp/skills-repo
 cp -r /tmp/skills-repo/skills/* "$AGENT_SKILLS_DIR/"
 
 # 只要其中一个
 cp -r /tmp/skills-repo/skills/code-review "$AGENT_SKILLS_DIR/"
 ```
 
+> `<your-repo-url>` 是占位符，替换成你自己的仓库地址（你在 Gitee / GitHub 上的 clone URL）。
+
 Windows PowerShell 等价命令：
 
 ```powershell
-$dst = if ($env:AGENT_SKILLS_DIR) { $env:AGENT_SKILLS_DIR } else { "$env:USERPROFILE\.skills-repo" }
-git clone https://gitee.com/your-name/skills-repo.git "$env:TEMP\skills-repo"
+$dst = if ($env:AGENT_SKILLS_DIR) { $env:AGENT_SKILLS_DIR } else { "$env:USERPROFILE\.ai-skills" }
+$repo = "<your-repo-url>"   # 替换成你自己的仓库地址
+git clone $repo "$env:TEMP\skills-repo"
 Copy-Item -Recurse "$env:TEMP\skills-repo\skills\*" -Destination $dst
 ```
 

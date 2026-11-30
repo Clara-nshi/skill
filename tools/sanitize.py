@@ -6,7 +6,7 @@
     python tools/sanitize.py --readme-only  # 只按仓库内 skills/ 重生成 README 索引
     python tools/sanitize.py --check    # 全仓残留敏感信息扫描（README/tools/skills 都在范围内），不写文件
 
-源目录可通过环境变量 AGENT_SKILL_SRC 指定，默认 ~/.skills-repo。
+源目录可通过环境变量 AGENT_SKILL_SRC 指定，默认 ~/.ai-skills。
 
 原则：本地 skills 目录是唯一真实来源（保留真实域名/路径/人名），
 本仓库只存脱敏产物。改了本地 skill 就重跑一次本脚本再提交。
@@ -24,7 +24,7 @@ import shutil
 import sys
 from pathlib import Path
 
-SRC = Path(os.environ.get("AGENT_SKILL_SRC") or (Path.home() / ".skills-repo"))
+SRC = Path(os.environ.get("AGENT_SKILL_SRC") or (Path.home() / ".ai-skills"))
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "skills"
 
@@ -175,19 +175,23 @@ def build_readme(skills: list[dict]) -> str:
         "",
         "```bash",
         "# 全部安装到用户级技能目录；AGENT_SKILLS_DIR 换成你所用客户端的技能目录",
-        "AGENT_SKILLS_DIR=\"${AGENT_SKILLS_DIR:-$HOME/.skills-repo}\"",
-        "git clone https://gitee.com/your-name/skills-repo.git /tmp/skills-repo",
+        "AGENT_SKILLS_DIR=\"${AGENT_SKILLS_DIR:-$HOME/.ai-skills}\"",
+        "REPO=\"<your-repo-url>\"   # 替换成你自己的仓库地址",
+        "git clone \"$REPO\" /tmp/skills-repo",
         "cp -r /tmp/skills-repo/skills/* \"$AGENT_SKILLS_DIR/\"",
         "",
         "# 只要其中一个",
         "cp -r /tmp/skills-repo/skills/code-review \"$AGENT_SKILLS_DIR/\"",
         "```",
         "",
+        "> `<your-repo-url>` 是占位符，替换成你自己的仓库地址（你在 Gitee / GitHub 上的 clone URL）。",
+        "",
         "Windows PowerShell 等价命令：",
         "",
         "```powershell",
-        "$dst = if ($env:AGENT_SKILLS_DIR) { $env:AGENT_SKILLS_DIR } else { \"$env:USERPROFILE\\.skills-repo\" }",
-        "git clone https://gitee.com/your-name/skills-repo.git \"$env:TEMP\\skills-repo\"",
+        "$dst = if ($env:AGENT_SKILLS_DIR) { $env:AGENT_SKILLS_DIR } else { \"$env:USERPROFILE\\.ai-skills\" }",
+        "$repo = \"<your-repo-url>\"   # 替换成你自己的仓库地址",
+        "git clone $repo \"$env:TEMP\\skills-repo\"",
         "Copy-Item -Recurse \"$env:TEMP\\skills-repo\\skills\\*\" -Destination $dst",
         "```",
         "",
