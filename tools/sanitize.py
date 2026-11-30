@@ -3,6 +3,7 @@
 
 用法：
     python tools/sanitize.py            # 生成 skills/ 与 README.md
+    python tools/sanitize.py --readme-only  # 只按仓库内 skills/ 重生成 README 索引
     python tools/sanitize.py --check    # 全仓残留敏感信息扫描（README/tools/skills 都在范围内），不写文件
 
 源目录可通过环境变量 AGENT_SKILL_SRC 指定，默认 ~/.skills-repo。
@@ -244,15 +245,62 @@ def build_readme(skills: list[dict]) -> str:
         "- 需要人决策的地方留「待确认」，不要让 Agent 自行拍定。",
         "- 技能之间互相引用的，写清分工边界（谁在什么时候用谁）。",
         "",
+        "## 移植性分级",
+        "",
+        "外部使用者没有公司内网、内部工具和内部约定。按「装上之后还要改多少」分三档：",
+        "",
+        "### 零改动可用（装上即跑）",
+        "",
+        "`arch-design-review`、`arch-design-doc-suite`、`contract-module-impl`、`governed-incremental-impl`、",
+        "`code-review`、`atomic-review`、`code-comment-style`、`code-comment-ai-trace-audit`、",
+        "`ai-output-eval-triage`、`daily-report`、`frontend-design`、`brand-naming`、`cn-salary-tax-planner`。",
+        "",
+        "> 前提：`ai-output-eval-triage` 需要 `python3`（3.9+）；`daily-report` 的 `daily-reports/` 是相对当前目录的约定。",
+        "",
+        "### 改一两处可用",
+        "",
+        "| 技能 | 需要做什么 |",
+        "|---|---|",
+        "| `local-image-ocr` | 装一次依赖：`python3 -m pip install rapidocr-onnxruntime`（首次识别自动下载模型，需联网） |",
+        "| `bazi-date-selection` | 装一次依赖：`python3 -m pip install lunar_python cnlunar` |",
+        "| `interview-prep-tool` | 在 `scripts/` 下 `pip install -e .`，安装 7 个 `ipt-*` CLI |",
+        "| `project-expression-coach` | 默认台账在 `~/.local/share/project-expression-coach/`；要换位置设 `PROJECT_EXPRESSION_LEDGER` 或 `SKILL_DATA_DIR` |",
+        "| `workspace-artifact-cleanup` | 设 `WS=<你的项目工作区根目录>` |",
+        "| `ppt-page` | 只交付 HTML 时零改动；导出 PPTX/PDF 需在脚本目录 `npm i playwright pdf-lib`（PPTX 另需 `@oai/artifact-tool`） |",
+        "| `mkdocs-material-courseware-builder` | 设 `MKDOCS_SRC_ROOT` / `MKDOCS_OUT_ROOT` / `MKDOCS_TPL_PAGE` / `MKDOCS_SITE_NAME` / `MKDOCS_SITE_NAME_OLD` |",
+        "| `software-license-audit` | 仅适用于 Windows（依赖注册表路径） |",
+        "",
+        "### 需按你的环境改造",
+        "",
+        "| 技能 | 原因 |",
+        "|---|---|",
+        "| `code-behavior-change-verification` | 示例里的 `<pkg>`、`<PROJECT>_TEST_POSTGRES_DSN` 要换成你仓库的真实包名与环境变量；还要求有可跑的 Go + Postgres 测试通道 |",
+        "| `code-deadcode-redundancy-audit` | 两个扫描脚本假设 Go / TypeScript+React 目录结构；其他技术栈只能复用审计流程，脚本需自己改 |",
+        "| `mkdocs-material-courseware-builder` | 必须已经有一套 MkDocs Material 静态站点当模板（含 `assets/` 与 `md-content__inner` 结构） |",
+        "| `frontend-design` | 内容与 Anthropic 同名技能同源，安装时注意目录冲突，并保留 `LICENSE.txt` 与来源说明 |",
+        "",
+        "## 许可",
+        "",
+        "除另有说明外，本仓库内容采用 [MIT License](LICENSE)。",
+        "",
+        "`skills/frontend-design/` 与 Anthropic 公开的同名技能同源，按其随附的 [Apache-2.0](skills/frontend-design/LICENSE.txt) 使用；",
+        "如果你要再分发该技能，请保留原始许可与来源说明。",
+        "",
         "## 维护方式",
         "",
-        "本仓库的 `skills/` 是从本机技能目录生成的**脱敏产物**，不直接手改：",
+        "本仓库的 `skills/` 通常是从本机技能目录生成的**脱敏产物**：",
         "",
         "```bash",
-        "python tools/sanitize.py          # 重新生成 skills/ 与 README.md",
+        "python tools/sanitize.py          # 重新生成 skills/ 与 README.md（需要本机源目录 + rules_local.py）",
+        "python tools/sanitize.py --readme-only  # 只按仓库内 skills/ 重生成 README 索引（不需要源目录）",
         "python tools/sanitize.py --check  # 全仓敏感信息扫描（README、tools、skills 全在范围内）",
         "git add -A && git commit -m 'chore: sync skills' && git push",
         "```",
+        "",
+        "**源目录不可用时**：仓库内的 `skills/` 就是当前事实来源，直接改它，再用",
+        "`--readme-only` 同步 README 的文件数与体积。不要在没有源目录时跑完整生成。",
+        "若之后要恢复「本机源 → 仓库」的工作流，先把仓库 `skills/` 同步回源目录，再重跑完整生成，",
+        "否则旧源会把仓库里的修复覆盖掉。",
         "",
         "`--check` 从仓库根目录递归扫描所有文本文件（跳过 `.git/`、`tools/rules_local.py`、`__pycache__/`），",
         "并内置「私网 IP、内网域名后缀、带账号的仓库地址」三类兜底规则；`rules_local.py` 里的 `LEAK_PATTERNS`",
@@ -383,8 +431,29 @@ def leak_scan(root: Path, patterns: list[tuple[str, str]]) -> int:
     return hits
 
 
+def write_lf(path: Path, text: str) -> None:
+    """按 LF 写文件。Python 3.9 的 Path.write_text 不支持 newline 参数，故用 open 显式指定。"""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def main() -> int:
     patterns = list(LEAK_PATTERNS) + BUILTIN_LEAK_PATTERNS
+    if "--readme-only" in sys.argv:
+        dirs = sorted(d for d in OUT.iterdir()
+                      if d.is_dir() and (d / "SKILL.md").is_file()) if OUT.is_dir() else []
+        if not dirs:
+            print(f"未找到 skill：{OUT}")
+            return 1
+        skills = []
+        for d in dirs:
+            meta = collect_meta(d)
+            meta["name"] = d.name
+            skills.append(meta)
+        skills.sort(key=lambda s: s["name"])
+        write_lf(REPO / "README.md", build_readme(skills))
+        print(f"已按仓库自身 skills/ 重生成 README：{len(skills)} 个 skill")
+        return 0
     if "--check" in sys.argv:
         if _RULES_MISSING:
             print("未找到 tools/rules_local.py，仅执行内置规则（私网 IP / 内网域名 / 带账号的仓库地址）。")
@@ -421,7 +490,7 @@ def main() -> int:
             dst.parent.mkdir(parents=True, exist_ok=True)
             if src_file.suffix.lower() in TEXT_EXT:
                 text = src_file.read_text(encoding="utf-8", errors="replace")
-                dst.write_text(sanitize_text(text), encoding="utf-8", newline="\n")
+                write_lf(dst, sanitize_text(text))
             else:
                 shutil.copy2(src_file, dst)
             written.add(dst)
@@ -437,7 +506,7 @@ def main() -> int:
             p.unlink()
 
     skills.sort(key=lambda s: s["name"])
-    (REPO / "README.md").write_text(build_readme(skills), encoding="utf-8", newline="\n")
+    write_lf(REPO / "README.md", build_readme(skills))
     print(f"已生成 {len(skills)} 个 skill -> {OUT}")
 
     hits = leak_scan(REPO, patterns)

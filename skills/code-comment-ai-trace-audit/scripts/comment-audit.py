@@ -214,14 +214,19 @@ def block_b(stats):
         for f, st in stats.get(k, {}).items():
             for kk in agg:
                 agg[kk] += st[kk]
-        if not agg["cmt"]:
+        if not agg["cmt"] and not agg["code"]:
             continue
         name = {"NEW": "新文件(目标)", "MOD": "改老文件(目标)", "other": "其他作者"}[k]
-        n = agg["cmt"] + agg["code"]
-        print(f"  {name:14} {agg['cmt']:7} {agg['code']:7} "
-              f"{agg['cmt']/max(n,1)*100:7.1f}% {agg['chars']/agg['cmt']:8.1f} "
-              f"{agg['rat']/agg['cmt']*100:7.1f}% {agg['meta']/agg['cmt']*100:6.1f}% "
-              f"{agg['decor']/agg['cmt']*100:6.1f}%")
+        if agg["cmt"]:
+            n = agg["cmt"] + agg["code"]
+            print(f"  {name:14} {agg['cmt']:7} {agg['code']:7} "
+                  f"{agg['cmt']/max(n,1)*100:7.1f}% {agg['chars']/agg['cmt']:8.1f} "
+                  f"{agg['rat']/agg['cmt']*100:7.1f}% {agg['meta']/agg['cmt']*100:6.1f}% "
+                  f"{agg['decor']/agg['cmt']*100:6.1f}%")
+        else:
+            # 作者名下没有注释：仍要显示代码行数，避免「表是空的」被误读成脚本没跑
+            print(f"  {name:14} {0:7} {agg['code']:7} {0.0:7.1f}% {'-':>8} "
+                  f"{'-':>8} {'-':>7} {'-':>7}")
 
 
 def block_c(stats):
