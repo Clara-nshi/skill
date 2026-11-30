@@ -36,7 +36,9 @@ agent_created: true
    `MKDOCS_TPL_PAGE`=模板页相对路径（缺省 `index.html`），
    `MKDOCS_SITE_NAME`=新站名，`MKDOCS_SITE_NAME_OLD`=模板里的旧站名。
    缺参数时脚本会直接报错并给出示例，不会去猜你的目录。
-4. 运行：`python _source/build.py`（把 `build.py` 一起复制进 `_source/`）。
+   **配好后先自检**：`python -B _source/build.py --check` —— 只检查 5 个 `MKDOCS_*` 环境变量、
+   模板页、`chapters.json` 与输出目录是否存在，缺项逐条列出并以非 0 退出，不写任何文件。
+4. 运行：`python _source/build.py`（把 `build.py` 一起复制进 `_source/`；**先跑上面的 `--check` 全绿再构建**）。
 
 ## 路径坑（必做）
 

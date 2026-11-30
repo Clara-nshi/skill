@@ -32,9 +32,12 @@ agent_created: true
 ```bash
 python <skill>/scripts/comment-audit.py \
   --repo "D:\path\to\repo" \
-  --author "me@example.com,me@example.com" \
-  --ext .go,.ts,.tsx
+  --author "<你的邮箱或用户名>" \
+  --ext .py,.go,.ts,.tsx
 ```
+
+> 已支持 `#`（Python）、`--`（SQL/Lua）、`;`（Lisp/ASM）、`%`（LaTeX/Erlang）、`<!--`（HTML）、`rem`（VB）等注释前缀；
+> 改脚本后先用一个含违规注释的 Python 小仓库做正例验证，确认能命中，不能只看“扫出 0 条”。
 
 输出五块：
 

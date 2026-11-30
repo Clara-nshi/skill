@@ -4,7 +4,9 @@
 
 用法:
   python comment-audit.py --repo D:\\path\\to\\repo \\
-      --author "me@example.com,me@example.com" --ext .go,.ts,.tsx
+      --author "you@example.com" --ext .py,.go,.ts,.tsx
+
+支持的注释前缀：// /* * # -- ; % <!-- rem ' ；覆盖 Go/TS/Python/SQL/HTML/VB 等常见形态。
 """
 import argparse
 import os
@@ -87,8 +89,12 @@ class Audited:
         return self.category.get(path, "?")
 
 
+COMMENT_PREFIXES = ("//", "/*", "*", "#", "--", ";", "%", "<!--", "rem ", "'")
+
+
 def is_comment(s):
-    return s.startswith("//") or s.startswith("*") or s.startswith("/*")
+    st = s.strip()
+    return st.startswith(COMMENT_PREFIXES) or st.lower().startswith("rem ")
 
 
 # ============================================================ 块 A 包注释长度
@@ -271,7 +277,7 @@ def main():
     ap.add_argument("--repo", required=True)
     ap.add_argument("--author", required=True,
                     help="逗号分隔的全部身份邮箱（含历史别名）")
-    ap.add_argument("--ext", default=".go,.ts,.tsx")
+    ap.add_argument("--ext", default=".go,.ts,.tsx,.py")
     ap.add_argument("--ban", default="",
                     help="追加的禁用词，逗号分隔（会并入内置列表）")
     args = ap.parse_args()

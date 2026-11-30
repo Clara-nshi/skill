@@ -12,18 +12,22 @@ agent_created: true
 核心原则：**先扫描、后隔离、再确认、最后才删**。中间必须留一个可还原的隔离态，
 不允许"扫完直接 rm"。
 
-## 一、扫描：按 mtime 分类，别靠 memory
+## 一、扫描：按名称特征分类，mtime 只作参考
 
 ```bash
-# 若报 head: command not found，再补 export PATH="/usr/bin:/bin:$PATH"
-cd "$WS"
-find . -maxdepth 1 -mindepth 1 -printf '%f\n' | while read -r x; do
-  d=$(date -r "$x" +%Y-%m-%d 2>/dev/null)
-  s=$(du -sh "$x" 2>/dev/null | cut -f1)
-  [ -d "$x" ] && t=DIR || t=FILE
-  printf "%s  %-4s  %-6s  %s\n" "$d" "$t" "$s" "$x"
-done | sort -r
+python <本技能目录>/scripts/scan_cleanup.py --root "$WS"
+# Windows PowerShell：
+# $env:WS = "D:\work\my-project"; python <本技能目录>\scripts\scan_cleanup.py --root $env:WS
+# 需要同时看保留项：加 --all；需要机器可读：加 --json
 ```
+
+脚本是纯 Python、跨平台、**默认 dry-run，只扫描不删除**。输出三档：
+
+- `CANDIDATE`：明确符合一次性产物特征；
+- `REVIEW`：疑似但含内容型文件、可能在用的 `_verify-*`、或嵌套 `.git`，必须人工确认；
+- `KEEP`：默认不显示，加 `--all` 才列出。
+
+`WS` 未设置且未传 `--root` 时，脚本会直接报「未设置工作区根目录」并退出，不会抛 `KeyError`。
 
 判「这东西还要不要」只问两个问题：
 
@@ -61,7 +65,9 @@ T="_cleanup-trash-$(date +%Y%m%d)"; mkdir -p "$T"
 
 ```python
 import os, shutil
-ROOT = os.environ["WS"]                  # 你的项目工作区根目录
+ROOT = os.environ.get("WS")
+if not ROOT:
+    raise SystemExit("请先设置 WS 环境变量（项目工作区根目录）")
 TRASH = "_cleanup-trash-" + os.environ.get("TRASH_DATE", "20260930")  # 换成实际日期
 DEST = os.path.join(ROOT, TRASH, "_post" + os.environ.get("TRASH_DAY", "0930"))
 NAMES = ["<目录或文件名>"]               # 显式名单，禁通配
@@ -85,8 +91,11 @@ for name in NAMES:
 
 ```python
 import os, shutil
+WS = os.environ.get("WS")
+if not WS:
+    raise SystemExit("请先设置 WS 环境变量（项目工作区根目录）")
 TRASH = "_cleanup-trash-" + os.environ.get("TRASH_DATE", "20260930")
-target = os.path.join(os.environ["WS"], TRASH)
+target = os.path.join(WS, TRASH)
 # 守卫：只允许删工作区内、且目录名以固定前缀开头的隔离目录
 assert os.path.basename(target).startswith("_cleanup-trash-"), "拒绝删除非隔离目录"
 assert os.path.commonpath([os.path.abspath(target), os.path.abspath(os.environ["WS"])]) \
@@ -102,11 +111,9 @@ shutil.rmtree(target)
 
 - 🔴 **有些 PowerShell 沙箱禁 `Add-Type`** ⇒ `Microsoft.VisualBasic.FileIO.FileSystem` 的"删到回收站"
   那条路不可用，别白试。用同盘隔离目录替代，别无脑改 `Remove-Item` 直删。
-- 🔴 **顶层遍历禁用 `for x in $(ls -1A)`**：带空格的文件名会被单词切分撕成多行，
-  `date -r` 对切出来的碎片全部返回空 ⇒ 假报"三个无名文件"。
-  用 `find -maxdepth 1 -printf '%f\n'` 或 python `os.listdir`。
+- 🔴 **不要手写 `for x in $(ls -1A)` 或依赖 `find -printf`/`date -r`/`du -sh`**：这些命令在 Windows 原生 shell 下不可用，
+  且带空格的文件名会被单词切分。统一用 `scripts/scan_cleanup.py`（`os.scandir`/`os.walk` + `stat`）。
 - 🔴 **文件名里的 `**` 可能是私有区字符 `U+F02A`**（Wingdings 星号），肉眼看着像星号，
   按 `**` 匹配必然落空。判真名：`python -c "print(repr(name))"`。
-- 🔴 **`ls` 报的体积 ≠ 实际占用**：`du -sh` 含块对齐开销，逐文件 `stat` 求和更准
-  （本次两法差约 10 MB / 150 MB）。
+- 🔴 **`ls` 报的体积 ≠ 实际占用**：块对齐会让目录体积偏大；脚本按文件 `stat` 求和，报告里注明口径即可。
 - 🔴 清单里写路径时必须转义反斜杠，`newline="\n"` 显式指定，避免 Windows 上写成 CRLF 污染 diff。

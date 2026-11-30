@@ -6,6 +6,8 @@ agent_created: true
 
 # 八字择日（生辰八字 + 黄历宜忌 + 本命刑冲合害）
 
+> **免责声明：传统文化与民俗参考，不构成事实决策依据。** 健康、法律、投资、婚约等事项，请以现实条件与专业意见为准；本技能的结论不可作为相关决策的唯一依据。
+
 在给定日期区间内，为某人筛选某类事项（搬家/入宅/结婚/开业/出行/安葬等）的吉日，并给出推荐时辰与需回避的日子。
 
 ## 铁律
@@ -28,14 +30,17 @@ agent_created: true
 ## 环境准备
 
 - 解释器：**Python 3.9+**，建议在技能目录下建独立 venv（`python3 -m venv .venv`）。
-- 依赖：`lunar_python`、`cnlunar`。
+- 依赖：`lunar_python`、`cnlunar`，版本固定在兼容范围 `lunar_python>=1.3,<2`、`cnlunar>=0.1,<1`。
 - 若你的 shell 是 Windows + Git Bash 且缺 coreutils（无 `dirname`/`head`），改用 PowerShell 执行；
   某些客户端不回显 stdout 时，把脚本输出写成文件再读回。
 
 ```powershell
 python -m venv .venv
-& ".venv\Scripts\python.exe" -m pip install lunar_python cnlunar --disable-pip-version-check
+& ".venv\Scripts\python.exe" -m pip install "lunar_python>=1.3,<2" "cnlunar>=0.1,<1" --disable-pip-version-check
+& ".venv\Scripts\python.exe" -c "from importlib.metadata import version; import importlib.util; [print(n, version(n) if importlib.util.find_spec(n) else '未安装') for n in ('lunar_python','cnlunar')]"
 ```
+
+**装完先核对版本**：`lunar_python` 应为 1.3.x–1.9.x，`cnlunar` 应为 0.x。任一库导入失败或版本落在范围外 → **先停**，按上面的范围重装后再跑，不要换个版本硬算，更不要改回心算干支。
 
 `sxtwl` 装不上（需 MSVC C++ 编译环境），不要尝试，两个库已足够。
 

@@ -6,6 +6,12 @@ agent_created: true
 
 # 死代码 / 冗余审计与清理
 
+> **适用栈：Go / TS+React；其他栈仅复用审计流程。**
+> `scripts/` 下的两个扫描器只覆盖 Go（`scan_go_deadcode.py`）与 TS/React 孤儿 CSS
+> （`scan_tsx_unused_css.py`），不会替你扫 Python / Java / Rust 等其他语言。
+> 换栈时走「步骤 1 → 步骤 2.0 通用 grep → 步骤 3 分级 → 步骤 4 验证 → 步骤 5 汇报」，
+> 扫描器部分自己写，铁律与分级判据照用。
+
 ## 适用场景
 
 用户说「先 review 一下代码，把冗余项删除，死代码删除」「有没有没用到的函数」「把重复逻辑收敛一下」。
@@ -41,7 +47,38 @@ git status --short                  # 哪些文件有未提交 WIP → 分清「
 git diff --stat <file>              # 未提交改动有多大
 ```
 
-### 步骤 2：机械扫描
+### 步骤 2.0：通用 grep 扫描（不依赖语言，先做这一步）
+
+脚本只覆盖 Go / TS，**任何栈**都可以先用 grep 拿第一轮候选：
+
+```bash
+# 1) 0 引用符号：从「定义处」取符号名，再数全仓命中；只剩定义行 ⇒ 疑似死代码
+grep -rn --include='*.<ext>' -w "<符号>" <src> | grep -vE ':[0-9]+:\s*(#|//|/\*|\*)'   # 去掉纯注释命中
+# 命中 1 行（仅定义）⇒ 死代码候选；0 行 ⇒ 先确认符号名拼写，别急着判
+
+# 2) 单引用链（传递性死代码）：按文件统计命中分布，全落在一个文件里 ⇒ 该文件是唯一调用者
+grep -rn -w "<符号>" <src> | cut -d: -f1 | sort | uniq -c
+
+# 3) 可疑重复：同一句业务文案 / 同一段长字符串出现 ≥2 次
+grep -rn --include='*.<ext>' -F "<同一句文案>" <src> | wc -l
+
+# 4) 孤儿样式：样式文件里的类名/自定义属性在模板与组件里 0 命中
+grep -rhoE '\.([A-Za-z][A-Za-z0-9_-]+)' <styles> | sort -u | while read -r c; do
+  grep -rq -- "${c#.}" <src> || echo "orphan: $c"
+done
+```
+
+Windows 原生 PowerShell 没有 `cut` / `sort` / `while`，等价写法：
+
+```powershell
+Select-String -Path (Get-ChildItem -Recurse -Include *.<ext> <src>) -Pattern "<符号>" |
+  Group-Object Path | Select-Object Count, Name    # 步骤 2 的命中分布
+```
+
+这些 grep 只产出**候选**，是否真死、能不能删，一律回到铁律（尤其铁律 2「只删可证明的」、
+铁律 8「作者归属 + 授权」）和步骤 3 的分级表判定；`grep` 数量不能代替可达性证明。
+
+### 步骤 2：机械扫描（Go / TS 专用，其他栈跳过）
 
 - Go 死代码 + 单引用链：`python scripts/scan_go_deadcode.py <包目录> <目标文件相对路径>`
   注意：`glob` 在 Windows 返回反斜杠路径，脚本里必须先 `.replace('\\','/')` 再比较，否则 `KeyError`。

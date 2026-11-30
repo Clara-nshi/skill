@@ -25,6 +25,19 @@ pip install -e .
 
 **脚本不调用大模型**：所有语义判断由 Agent 完成，脚本只做校验、统计与落盘。
 
+### 安装后自检（缺 CLI 就停）
+
+安装完先跑一次自检，确认 7 个 `ipt-*` 命令都在 PATH、`reports/` 可写、错题本状态已知：
+
+```bash
+python -c "import os,shutil;need=['ipt-resume-review','ipt-interview-score','ipt-debrief-pack','ipt-mistake-book-update','ipt-mistake-book-show','ipt-progress-update','ipt-progress-report'];miss=[n for n in need if not shutil.which(n)];os.makedirs('reports',exist_ok=True);print('CLI 缺失:', miss or '无');print('reports/ 可写:', os.access('reports', os.W_OK));print('错题本:', os.path.exists('mistake_book.json'))"
+```
+
+判定规则：
+
+- `CLI 缺失` 非空，或 `reports/ 可写: False` → **立即停止，不得进入任何模式**。先 `cd <skill-dir>/scripts` 重跑 `pip install -e .`，并确认装的是当前执行的同一个 Python（必要时用 `<python> -m pip install -e .`）。
+- `错题本: False` 只影响模式 D：模式 D 需要 `mistake_book.json` 且错题 ≥3 道，先走 B/C 产出错题，不要硬跑。
+
 ## 何时使用
 
 - 用户想审查简历

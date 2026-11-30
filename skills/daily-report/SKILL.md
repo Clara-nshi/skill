@@ -41,6 +41,30 @@ daily-reports/
 └── YYYY-MM-DD.md          # 历史存档，按「完成日」命名，一天一份
 ```
 
+### 首次使用初始化
+
+第一次使用时 `daily-reports/` 还不存在，先初始化再生成日报：
+
+```bash
+mkdir -p daily-reports
+```
+
+```text
+姓名：<你的名字>
+项目名：<团队/项目简称>
+```
+
+上面两行写入 `daily-reports/config.md`。
+
+Windows PowerShell 等价命令：
+
+```powershell
+New-Item -ItemType Directory -Force daily-reports | Out-Null
+Set-Content -LiteralPath daily-reports\config.md -Encoding UTF8 -Value "姓名：<你的名字>`n项目名：<团队/项目简称>"
+```
+
+**未初始化（`config.md` 不存在、或姓名/项目名为空）时，先问清姓名和项目名并写入 `config.md`，再进入第 1 步**；不要带着占位符直接产出日报。初始化只需一次，之后每天只读写当天的存档。
+
 `config.md` 结构（缺字段就按第 1 步询问后补全）：
 
 ```text

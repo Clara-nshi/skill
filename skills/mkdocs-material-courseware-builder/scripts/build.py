@@ -22,6 +22,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import unicodedata
 from urllib.parse import quote
 
@@ -441,7 +442,45 @@ def build_page(tpl, chapters, ch, md_text: str):
     return page, r
 
 
+def preflight():
+    """--check 专用：只检查前置条件，不写任何文件。返回问题清单（空 = 就绪）。"""
+    problems = []
+    for name, value in (
+        ("MKDOCS_SRC_ROOT", SRC_ROOT),
+        ("MKDOCS_OUT_ROOT", OUT_ROOT),
+        ("MKDOCS_TPL_PAGE", TPL_REL),
+        ("MKDOCS_SITE_NAME", os.environ.get("MKDOCS_SITE_NAME", "").strip()),
+        ("MKDOCS_SITE_NAME_OLD", os.environ.get("MKDOCS_SITE_NAME_OLD", "").strip()),
+    ):
+        if not value:
+            problems.append("环境变量未设置：%s" % name)
+    if SRC_ROOT and TPL_REL and not os.path.isfile(TPL_PAGE):
+        problems.append("模板页不存在：%s" % TPL_PAGE)
+    if OUT_ROOT:
+        if not os.path.isdir(OUT_ROOT):
+            problems.append("输出目录不存在：%s" % OUT_ROOT)
+        chapters = os.path.join(SRC_DIR, "chapters.json")
+        if not os.path.isfile(chapters):
+            problems.append("章节清单不存在：%s" % chapters)
+    return problems
+
+
 def main():
+    if "--check" in sys.argv[1:]:
+        problems = preflight()
+        if problems:
+            print("前置检查未通过，共 %d 项待补齐：" % len(problems))
+            for item in problems:
+                print("  - %s" % item)
+            print(
+                '示例：MKDOCS_SRC_ROOT=<模板站点根> MKDOCS_OUT_ROOT=<输出根> '
+                'MKDOCS_TPL_PAGE=index.html MKDOCS_SITE_NAME="我的站点" '
+                'MKDOCS_SITE_NAME_OLD="旧站点名"'
+            )
+            return 1
+        print("前置检查通过：5 个 MKDOCS_* 环境变量、模板页、chapters.json、输出目录均已就绪。")
+        return 0
+
     missing = [
         name for name, value in (
             ("MKDOCS_SRC_ROOT", SRC_ROOT),
@@ -532,4 +571,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

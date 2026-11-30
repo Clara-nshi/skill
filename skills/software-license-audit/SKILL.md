@@ -12,6 +12,22 @@ agent_created: true
 - 用户是自查自纠（合规需求），不是取证告发。语气客观，聚焦"风险 + 整改方案"。
 - 判定是技术层面的高置信度推断，最终以购买凭证为准。报告中必须声明这一点。
 
+## 平台闸门（先判断，再扫描）
+
+**本技能只在 Windows 上工作。** 非 Windows 没有注册表，也没有 `Get-CimInstance SoftwareLicensingProduct`，按 Windows 指纹硬查只会得到错误结论——**不是降级使用，而是直接停止**，改用该系统自带的软件清单或公司资产管理流程。
+
+进入扫描前先执行任一判断：
+
+```powershell
+if ($env:OS -ne "Windows_NT") { Write-Output "非 Windows 环境：停止本技能"; exit 1 }
+```
+
+```bash
+python -c "import os,sys; ok=os.name=='nt'; print('平台：Windows' if ok else '非 Windows：停止本技能'); sys.exit(0 if ok else 1)"
+```
+
+判定为「非 Windows」后，只输出一句说明并结束，不要继续「扫描四步法」。
+
 ## 扫描四步法
 
 1. **清单**：注册表卸载项（4 个 Uninstall 路径）+ `Program Files` / `Program Files (x86)` / `%LOCALAPPDATA%\Programs` 目录列举
@@ -62,6 +78,19 @@ $k=Get-Item -Path "<reg path>"; foreach($vn in $k.GetValueNames()){$o+="  "+$vn+
 - **"已卸载但注册表有破解痕迹"** → 判为"历史风险，当前无侵权"，单独列一档，不要和"在用破解"混为一谈。
 - **"未安装"** 直接排除（如 Adobe、Office），别让用户白紧张。
 - **"装了但无注册信息"** → 判"未注册/试用"，列为待人工确认，不要直接扣破解帽子。
+
+## 合规报告模板
+
+扫描完成后按此表输出。**每行必须有证据**；拿不出证据的只能进「待人工确认」，不许直接下判定。
+
+| 软件 | 版本 | 证据（注册表路径 / 文件 / 命令输出） | 判定 | 整改 | 待人工确认 |
+|---|---|---|---|---|---|
+| JetBrains IDEA | 2024.1 | `%APPDATA%\JetBrains\IntelliJIdea2024.1\idea64.exe.vmoptions` 含 `-javaagent:...ja-netfilter.jar` | 破解（高置信） | 卸载后改用 Community Edition，或补购正版 | 是否有采购中的授权 |
+| Microsoft Office | 16.0 | `SoftwareLicensingProduct` 的 `KeyManagementServiceMachine` = `127.0.0.1` | 未激活/KMS 异常 | 改用正版密钥或订阅 | KMS 是否为内网合法服务器 |
+| Navicat Premium | 16 | `HKCU:\Software\PremiumSoft\NavicatPremium\Registration*CS` 仅 1 组激活值 | 正版（高置信） | 无需处理 | 购买凭证归档 |
+| Adobe Acrobat | — | 未在 Uninstall 注册表与 Program Files 中命中 | 未安装 | 无需处理 | — |
+
+判定取值只允许：`正版（高置信）` / `破解（高置信）` / `未激活·试用` / `未注册` / `历史风险（已卸载）` / `未安装` / `待人工确认`。报告开头固定声明：**本报告为只读技术推断，不能替代法律结论，最终以购买凭证为准。**
 
 ## 整改方案速查
 

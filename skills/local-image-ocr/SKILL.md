@@ -38,6 +38,15 @@ python3 -m venv .venv
 python3 -m pip install rapidocr-onnxruntime
 ```
 
+装完依赖**先跑自检，不要直接识别**：
+
+```bash
+# 必须用装依赖的那个解释器（Windows: .venv\Scripts\python.exe；macOS/Linux: .venv/bin/python）
+.venv/bin/python -B <本技能目录>/scripts/doctor.py
+```
+
+自检依次检查：Python 版本、`rapidocr-onnxruntime` / `onnxruntime` 是否可导入、模型文件是否就绪、首次下载所需网络，并输出明确的下一步命令。**只要 doctor 返回 FAIL，就不要继续 OCR**——先按输出的下一步修好再重跑；否则「依赖缺失 / 模型没下载」会伪装成 OCR 的 `(no text detected)`，让人误判成图片没文字。
+
 ## 用法
 
 ```bash
