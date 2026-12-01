@@ -72,7 +72,7 @@ Copy-Item -Recurse "$env:TEMP\skills-repo\skills\*" -Destination $dst
 
 | 技能 | 解决什么问题 | 文件 | 体积 |
 |---|---|---|---|
-| [`code-review`](skills/code-review/SKILL.md) | 通用缺陷评审专家，原则是「机制优先、静默比误报更危险」。适用于代码审查、配置变更、文档与脚本审核等需要找出真实缺陷的场景。 | 1 | 6KB |
+| [`code-review`](skills/code-review/SKILL.md) | 通用缺陷评审专家，原则是「机制优先、静默比误报更危险」。适用于代码审查、配置变更、文档与脚本审核等需要找出真实缺陷的场景。 | 1 | 7KB |
 | [`atomic-review`](skills/atomic-review/SKILL.md) | 把同一主题下跨多个仓库的变更当成一个不可分割的评审单元来评审，含跨仓契约一致性与下游影响追踪。当一次变更跨多个仓库、需要同步评审同步合并时使用。 | 1 | 5KB |
 | [`code-comment-style`](skills/code-comment-style/SKILL.md) | 写或改代码时的注释规范，默认生效、无需用户确认。当新增或修改任何行内注释、导出符号文档注释（Go godoc / Python docstring / JSDoc 等）、文件头、包说明时使用。 | 1 | 6KB |
 | [`code-comment-ai-trace-audit`](skills/code-comment-ai-trace-audit/SKILL.md) | 审计代码注释里的「AI 思考过程」痕迹——量化某个作者写下的注释密度、包注释长度、markdown 装饰符与解释性措辞占比，并与同仓库其他作者做对照。 | 2 | 21KB |
@@ -107,7 +107,7 @@ Copy-Item -Recurse "$env:TEMP\skills-repo\skills\*" -Destination $dst
 
 | 技能 | 解决什么问题 | 文件 | 体积 |
 |---|---|---|---|
-| [`interview-prep-tool`](skills/interview-prep-tool/SKILL.md) | 面试准备全流程工具，四种模式：仅简历审查、仅模拟面试、完整三段（审查+面试+复盘）、错题重考。覆盖简历六维评分、5 阶段模拟面试与追问、错题本沉淀、7/14/30 天改进计划、就绪度三档判定。 | 25 | 147KB |
+| [`interview-prep-tool`](skills/interview-prep-tool/SKILL.md) | 面试准备全流程工具，四种模式：仅简历审查、仅模拟面试、完整三段（审查+面试+复盘）、错题重考。覆盖简历六维评分、5 阶段模拟面试与追问、错题本沉淀、7/14/30 天改进计划、就绪度三档判定。 | 25 | 148KB |
 | [`cn-salary-tax-planner`](skills/cn-salary-tax-planner/SKILL.md) | 中国大陆工资的税后测算与储蓄规划（到手、个税、五险一金、储蓄与涨薪反推）。使用前必须先确认政策年份与城市；缺政策年份或城市时不拒绝估算，但只给公式与区间，绝不给具体金额。 | 1 | 8KB |
 | [`bazi-date-selection`](skills/bazi-date-selection/SKILL.md) | 按生辰八字做择日与应期推演，输出八字命盘、日主五行与用神、候选日宜忌与神煞对照、与本命四柱的刑冲合害、推荐时辰、需避开的冲煞日。 | 1 | 37KB |
 | [`brand-naming`](skills/brand-naming/SKILL.md) | 品牌/产品/社区命名的完整 SOP。适用于征名投稿、新产品命名、社群命名等场景，输出含重名核验、商标核验、五行配置（可选）、中英对照与可直接复制的投稿语。 | 1 | 6KB |

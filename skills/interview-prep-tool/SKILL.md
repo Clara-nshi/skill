@@ -45,6 +45,9 @@ python -c "import os,shutil;need=['ipt-resume-review','ipt-interview-score','ipt
 - 用户想完整准备（审查+面试+复盘）
 - 用户想重考之前的错题（验证学习成果）
 
+**不适用**：只想练「把自己做的项目讲清楚」「汇报怎么讲」「模拟提问」，不需要简历评分、
+面试评分或错题重考 → 用 `project-expression-coach`。
+
 ## 开局 Gate（步骤 0）
 
 **硬约束：只问一次，四选一，不允许多选或跳过。**

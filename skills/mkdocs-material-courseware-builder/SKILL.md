@@ -12,6 +12,9 @@ agent_created: true
 页面里有 `<article class="md-content__inner md-typeset">`），要求**按同样风格**新增一批页面或生成新课件。
 不要手写整页 HTML——直接复用模板页做「标记位替换」。
 
+需要可滚动放映的单文件演示（卡片流、备注折叠、全屏）时，用 `ppt-page`；
+本技能产出的是站点内页面，依赖现有 MkDocs 主题、导航与搜索。
+
 ## 核心思路：模板缝合
 
 拿站点里任意一页作为模板，只替换 6 处，其余（head、header、脚本、CSS）原样保留：

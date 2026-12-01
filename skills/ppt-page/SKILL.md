@@ -17,6 +17,10 @@ agent_created: true
 |---|---|
 | 把大纲 / 长文 / 截图转成可滚动的网页演示 | 需要 .pptx 可编辑文件（用 pptx 生成能力） |
 | 课件、技术分享、复盘材料 | 纯文档（用文档/站点生成技能） |
+| 单文件、可滚动放映的演示画廊 | 已有一套 MkDocs Material 站点，要按现有风格新增页面（用 `mkdocs-material-courseware-builder`） |
+
+需要嵌入现有文档站、复用站点导航与搜索时，用 `mkdocs-material-courseware-builder`；
+本技能只产出独立的单文件 HTML 演示。
 
 ## 产出约定
 

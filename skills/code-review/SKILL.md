@@ -15,6 +15,10 @@ agent_created: true
 | 本技能 | 代码、配置、脚本、文档里的**缺陷** |
 | `arch-design-review` | **架构方案**（能不能这么设计，七个维度） |
 | `atomic-review` | 跨多个仓库、同一主题的变更（作为不可分割的评审单元） |
+| `code-behavior-change-verification` | 判断缺陷是本次引入还是原本就有（只做归因对照，不做通用评审） |
+| `code-deadcode-redundancy-audit` | 死代码 / 冗余专项清理（含删除授权、基线与删后验证） |
+| `code-comment-ai-trace-audit` | 已有注释的 AI 痕迹量化审计（只审计，不规定新代码怎么写） |
+| `code-comment-style` | 写代码时的注释规范（默认生效，不是评审流程） |
 
 ## 三条核心原则
 
