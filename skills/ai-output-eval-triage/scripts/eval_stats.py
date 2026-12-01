@@ -6,11 +6,13 @@
 前后对比  :  python eval_stats.py --compare baseline.jsonl after.jsonl
 落盘      :  追加 -o out.md
 
-设计约束（对应 SKILL.md 的五条铁律）：
+设计约束（对应 SKILL.md 的铁律）：
 - 所有文件读写显式 encoding="utf-8"（Windows 默认 GBK 会静默丢字符，得到假数字）
 - id 唯一、verdict 合法为硬校验，不合法直接退出而不是"尽力统计"
 - 对比模式强制同一批 id，id 集合不一致直接报错（防止换样本对比）
 - unclear 一律单列，绝不悄悄从分母里剔除
+- fail 样本可带 stage（失败环节）与 priority（high/medium/low）；
+  缺失不报错，但会在统计里提示补齐
 """
 
 import argparse
@@ -20,6 +22,7 @@ import pathlib
 import sys
 
 VALID_VERDICTS = ("pass", "fail", "unclear")
+VALID_PRIORITIES = ("high", "medium", "low")
 
 
 def load_cases(path):
@@ -49,7 +52,15 @@ def load_cases(path):
                 f"[ERR] {rid} 的 verdict 非法：{row.get('verdict')!r}"
                 f"（只允许 {'/'.join(VALID_VERDICTS)}）"
             )
+        priority = str(row.get("priority", "")).strip().lower()
+        if priority and priority not in VALID_PRIORITIES:
+            sys.exit(
+                f"[ERR] {rid} 的 priority 非法：{row.get('priority')!r}"
+                f"（只允许 {'/'.join(VALID_PRIORITIES)}）"
+            )
         row["verdict"] = verdict
+        row["priority"] = priority
+        row["stage"] = str(row.get("stage", "")).strip()
         row["id"] = rid
         seen.add(rid)
         rows.append(row)
@@ -65,11 +76,13 @@ def summarize(rows):
     passed, failed, unclear = counts["pass"], counts["fail"], counts["unclear"]
     strict = passed / n * 100 if n else 0.0
     mid = passed / (passed + failed) * 100 if (passed + failed) else 0.0
+    high_fail = sum(1 for r in rows if r["verdict"] == "fail" and r.get("priority") == "high")
     return {
         "n": n,
         "pass": passed,
         "fail": failed,
         "unclear": unclear,
+        "high_fail": high_fail,
         "strict": strict,
         "mid": mid,
         "unclear_ratio": unclear / n * 100 if n else 0.0,
@@ -99,6 +112,7 @@ def render_stats(rows, title):
         f"| 准确率（严：unclear 计入未通过） | {s['strict']:.1f}% |",
         f"| 准确率（中：剔除 unclear） | {s['mid']:.1f}% |",
         f"| unclear 占比 | {s['unclear_ratio']:.1f}% |",
+        f"| fail 中 high 优先级 | {s['high_fail']} |",
         "",
     ]
 
@@ -136,6 +150,28 @@ def render_stats(rows, title):
             )
             out.append("")
 
+    stage_rows = [r for r in rows if r["verdict"] == "fail"]
+    if stage_rows and any(r.get("stage") for r in stage_rows):
+        st = collections.Counter(r.get("stage") or "未标注" for r in stage_rows)
+        total_fail = sum(st.values())
+        out += ["### 失败环节分布（仅 fail）", "", "| 环节 | 数量 | 占失败 | 样本 id |", "|---|---|---|---|"]
+        for name, cnt in st.most_common():
+            ids = [r["id"] for r in stage_rows if (r.get("stage") or "未标注") == name]
+            shown = ", ".join(ids[:6]) + ("…" if len(ids) > 6 else "")
+            out.append(f"| {name} | {cnt} | {cnt / total_fail * 100:.1f}% | {shown} |")
+        out.append("")
+
+    missing_meta = [
+        r["id"] for r in rows
+        if r["verdict"] == "fail" and (not r.get("stage") or not r.get("priority"))
+    ]
+    if missing_meta:
+        out.append(
+            f"> 提示：{len(missing_meta)} 条 fail 缺 stage 或 priority（{', '.join(missing_meta[:6])}）—— "
+            "补齐后才能定位失败环节、排修复顺序。"
+        )
+        out.append("")
+
     faint = [r["id"] for r in rows if r["verdict"] == "fail" and not str(r.get("notes", "")).strip()]
     if faint:
         out.append(
@@ -168,6 +204,7 @@ def render_compare(before, after):
         out.append(f"| {label} | {sb[key]} | {sa[key]} | {delta:+d} |")
     out.append(f"| 准确率（严） | {sb['strict']:.1f}% | {sa['strict']:.1f}% | {sa['strict'] - sb['strict']:+.1f}pp |")
     out.append(f"| 准确率（中） | {sb['mid']:.1f}% | {sa['mid']:.1f}% | {sa['mid'] - sb['mid']:+.1f}pp |")
+    out.append(f"| fail 中 high 优先级 | {sb['high_fail']} | {sa['high_fail']} | {sa['high_fail'] - sb['high_fail']:+d} |")
     out.append("")
 
     fixed, broke, still, shifted = [], [], [], []
@@ -211,6 +248,21 @@ def render_compare(before, after):
             flag = "  ⚠️ 变多" if d > 0 else ""
             out.append(f"| {cat} | {cat_before[cat]} | {cat_after[cat]} | {d:+d}{flag} |")
         out.append("")
+
+    stage_before = collections.Counter(
+        r["stage"] for r in before if r["verdict"] == "fail" and r.get("stage")
+    )
+    stage_after = collections.Counter(
+        r["stage"] for r in after if r["verdict"] == "fail" and r.get("stage")
+    )
+    stage_names = sorted(set(stage_before) | set(stage_after), key=lambda c: (-stage_before[c], c))
+    if stage_names:
+        out += ["### 环节级变化", "", "| 环节 | 改前失败数 | 改后失败数 | 变化 |", "|---|---|---|---|"]
+        for name in stage_names:
+            d = stage_after[name] - stage_before[name]
+            flag = "  ⚠️ 变多" if d > 0 else ""
+            out.append(f"| {name} | {stage_before[name]} | {stage_after[name]} | {d:+d}{flag} |")
+        out.append("")
     return "\n".join(out)
 
 
@@ -241,7 +293,10 @@ def main():
         ap.print_help()
         sys.exit(2)
 
-    report += "\n---\n收尾自检三问：① 有带数字的结论吗？② 有别人能重跑的东西吗？③ 能脱稿讲 3 分钟吗？\n"
+    report += (
+        "\n---\n收尾自检四问：① 有带数字的结论吗？② 有别人能重跑的东西吗？"
+        "③ 能脱稿讲 3 分钟吗？④ 发布门槛 G1–G5 是否逐条有结论？\n"
+    )
 
     if args.out:
         pathlib.Path(args.out).write_text(report, encoding="utf-8")

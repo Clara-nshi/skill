@@ -12,6 +12,7 @@ YAML frontmatter 写 `name` 与 `description`（Agent 靠它判断何时加载�
 
 - [怎么用](#怎么用)
 - [技能索引](#技能索引)
+- [工程实践手册](#工程实践手册)
   - [架构 / 设计流程](#架构--设计流程)
   - [代码质量 / 评审](#代码质量--评审)
   - [前端 / 演示](#前端--演示)
@@ -77,7 +78,7 @@ Copy-Item -Recurse "$env:TEMP\skills-repo\skills\*" -Destination $dst
 | [`code-comment-ai-trace-audit`](skills/code-comment-ai-trace-audit/SKILL.md) | 审计代码注释里的「AI 思考过程」痕迹——量化某个作者写下的注释密度、包注释长度、markdown 装饰符与解释性措辞占比，并与同仓库其他作者做对照。 | 2 | 21KB |
 | [`code-deadcode-redundancy-audit`](skills/code-deadcode-redundancy-audit/SKILL.md) | 对一个功能/模块做「死代码 + 冗余」审计并按证据删除，覆盖 Go 与 TypeScript/React 前后端。 | 3 | 18KB |
 | [`code-behavior-change-verification`](skills/code-behavior-change-verification/SKILL.md) | 审查一批未提交代码改动时，用探针 + git worktree 新旧对照实验，实证判定每个缺陷/行为变化「是本次引入还是原本就有」，并测出词法/文案层改动的真实产物。 | 1 | 39KB |
-| [`ai-output-eval-triage`](skills/ai-output-eval-triage/SKILL.md) | 给一批 AI 生成的真实输出（发布说明、摘要文案、分类结果、RAG 回答、Agent 任务轨迹）建评测集、判对错、做失败归因，产出一份带数字、可复现、可对外讲的报告。 | 4 | 23KB |
+| [`ai-output-eval-triage`](skills/ai-output-eval-triage/SKILL.md) | 给一批 AI 生成的真实输出（发布说明、摘要文案、分类结果、RAG 回答、Agent 任务轨迹）建评测集、判对错、做失败归因，产出一份带数字、可复现、可对外讲的报告。 | 5 | 43KB |
 | [`workspace-artifact-cleanup`](skills/workspace-artifact-cleanup/SKILL.md) | 清理开发工作区里越积越多的一次性产物（探针脚本、_verify-* 验证目录、_*-backup 备份、临时 json/diff、commit-msg/pr-desc 草稿）… | 2 | 12KB |
 
 ### 前端 / 演示
@@ -110,6 +111,11 @@ Copy-Item -Recurse "$env:TEMP\skills-repo\skills\*" -Destination $dst
 | [`cn-salary-tax-planner`](skills/cn-salary-tax-planner/SKILL.md) | 中国大陆工资的税后测算与储蓄规划（到手、个税、五险一金、储蓄与涨薪反推）。使用前必须先确认政策年份与城市；缺政策年份或城市时不拒绝估算，但只给公式与区间，绝不给具体金额。 | 1 | 8KB |
 | [`bazi-date-selection`](skills/bazi-date-selection/SKILL.md) | 按生辰八字做择日与应期推演，输出八字命盘、日主五行与用神、候选日宜忌与神煞对照、与本命四柱的刑冲合害、推荐时辰、需避开的冲煞日。 | 1 | 37KB |
 | [`brand-naming`](skills/brand-naming/SKILL.md) | 品牌/产品/社区命名的完整 SOP。适用于征名投稿、新产品命名、社群命名等场景，输出含重名核验、商标核验、五行配置（可选）、中英对照与可直接复制的投稿语。 | 1 | 6KB |
+
+## 工程实践手册
+
+跨技能的通用工程做法收在 [docs/engineering-principles.md](docs/engineering-principles.md)：
+覆盖模型调用的超时与重试、结构化输出失败处置、日志字段与脱敏，文末附原则速查。
 
 ## 写作约定
 

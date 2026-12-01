@@ -161,6 +161,7 @@ def build_readme(skills: list[dict]) -> str:
     ]
     lines.append("- [怎么用](#怎么用)")
     lines.append("- [技能索引](#技能索引)")
+    lines.append("- [工程实践手册](#工程实践手册)")
     for cat in CATEGORIES:
         # 模仿 GitHub 的锚点规则：去掉标点，空格转连字符
         anchor = re.sub(r"[^\w\s\u4e00-\u9fff-]", "", cat.lower()).replace(" ", "-")
@@ -231,6 +232,11 @@ def build_readme(skills: list[dict]) -> str:
             )
         lines.append("")
     lines += [
+        "## 工程实践手册",
+        "",
+        "跨技能的通用工程做法收在 [docs/engineering-principles.md](docs/engineering-principles.md)：",
+        "覆盖模型调用的超时与重试、结构化输出失败处置、日志字段与脱敏，文末附原则速查。",
+        "",
         "## 写作约定",
         "",
         "每个 `SKILL.md` 尽量保持同一副骨架，方便人和 Agent 都快读：",

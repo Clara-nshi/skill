@@ -1,10 +1,10 @@
 {"id": "c001", "input": "task#101 simple", "output": "新增了导出功能。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
 {"id": "c002", "input": "task#102 simple", "output": "修复了登录超时问题。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
-{"id": "c003", "input": "task#103 medium", "output": "重构了 service/order.go 中的 CreateOrder 函数。", "expected": "", "verdict": "fail", "category": "受众错位", "notes": "出现文件名与函数名，面向业务方的文案不允许"}
-{"id": "c004", "input": "task#104 medium", "output": "调整了 internal/api 层的参数校验逻辑。", "expected": "", "verdict": "fail", "category": "受众错位", "notes": "同上，出现内部路径"}
+{"id": "c003", "input": "task#103 medium", "output": "重构了 service/order.go 中的 CreateOrder 函数。", "expected": "", "verdict": "fail", "category": "受众错位", "stage": "生成", "priority": "high", "notes": "出现文件名与函数名，面向业务方的文案不允许"}
+{"id": "c004", "input": "task#104 medium", "output": "调整了 internal/api 层的参数校验逻辑。", "expected": "", "verdict": "fail", "category": "受众错位", "stage": "生成", "priority": "medium", "notes": "同上，出现内部路径"}
 {"id": "c005", "input": "task#105 simple", "output": "支持批量导入。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
 {"id": "c006", "input": "task#106 medium", "output": "移除已废弃的旧接口。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
-{"id": "c007", "input": "task#107 complex", "output": "新增了事件回调，并支持重试 5 次。", "expected": "", "verdict": "fail", "category": "事实幻觉", "notes": "commit body 未提重试次数，5 次系编造"}
+{"id": "c007", "input": "task#107 complex", "output": "新增了事件回调，并支持重试 5 次。", "expected": "", "verdict": "fail", "category": "事实幻觉", "stage": "生成", "priority": "high", "notes": "commit body 未提重试次数，5 次系编造"}
 {"id": "c008", "input": "task#108 medium", "output": "优化了查询性能。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
 {"id": "c009", "input": "task#109 complex", "output": "调整了权限校验顺序，修复越权风险。", "expected": "", "verdict": "pass", "category": "", "notes": ""}
 {"id": "c010", "input": "task#110 complex", "output": "合并了三个相关改动，细节略。", "expected": "", "verdict": "unclear", "category": "", "notes": "输入 diff 过大被截断，无法判定完整性"}
