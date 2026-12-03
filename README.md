@@ -244,5 +244,5 @@ rm -rf .git/filter-repo && git reflog expire --expire=now --all && git gc --prun
 >
 > 本仓库内容已做通用化处理：真实姓名与账号、内网 IP 与域名、内部单号、内部项目名与内部路径
 > 均已移除或改为占位符（`${WORKSPACE}`、`${SKILL_DATA_DIR}`、`<PROJECT>`、`git.example.com`、
-> `dev@example.com` 等）。本仓库由清洗后的工作树重建为单一初始提交，不含旧历史。公开前请再跑一次
+> `dev@example.com` 等）。本仓库由清洗后的工作树重建，不含旧历史。公开前请再跑一次
 > `python tools/sanitize.py --check` 并人工复核。在自己环境使用前，按实际项目替换这些占位符。

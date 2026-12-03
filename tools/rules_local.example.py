@@ -48,7 +48,7 @@ REPLACEMENTS: list[tuple[str, str]] = [
     # 3. 人名 / 账号（右侧留角色位，避免换成另一个真实姓名）
     ("李四", "同事A"),
     ("lisi", "colleague_a"),
-    ("your-gitee-id", "your-name"),
+    ("your-account-id", "your-name"),
     # 4. 内网域名
     ("git.acme.example.com", "git.example.com"),
     ("registry.acme.example.com", "registry.example.com"),
@@ -74,7 +74,7 @@ PATH_REGEX: list[tuple[str, str]] = [
 
 REGEX_REPLACEMENTS: list[tuple[str, str]] = [
     # 账号
-    (r"(?i)your-gitee-id", "your-name"),
+    (r"(?i)your-account-id", "your-name"),
     # 品牌的大小写/下划线变体
     (r"ACME_", "SAMPLE_"),
     (r"(?i)acme", "sample"),
